@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spend Tracker</title>
-<meta name="claude:search" content="A phone-first personal finance app for tracking a year of income and spending in your own currency (Egyptian pounds by default). You log weekly spending, fuel fill-ups, rent and utility bills, car maintenance, installments and subscriptions, and see what is left each month. Bold vermilion and black design with a monthly spend strip, due-this-month checklist and a year review. Similar to a budgeting app or household spend tracker.">
+<meta name="claude:search" content="A bilingual English and Arabic, phone-first personal finance app for tracking a year of income and spending in your own currency (Egyptian pounds by default). You log weekly spending, fuel fill-ups, rent and utility bills, car maintenance, installments and subscriptions, and see what is left each month. Bold vermilion and black design with a monthly spend strip, due-this-month checklist and a year review. Similar to a budgeting app or household spend tracker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff4a1c">
 <meta name="apple-mobile-web-app-title" content="Spend">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm, confident pocket money app — the year's finances at thumb reach.
    IDEA: an annual-report cover that you carry in your pocket; each month is a page.
@@ -23,8 +23,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141110,#f4eee9);--mute:light-dark(#6d6763,#a99d95);--line:light-dark(#e9e4e0,#2c231f);--card:light-dark(#f6f2ef,#1d1613);--acc:#ff4a1c;--on:#140c08;--c1:#ff4a1c;--c2:var(--ink);--c3:#ff9a7a;--c4:light-dark(#8c8681,#7d736c);--c5:light-dark(#f7c4b3,#7a3a26);--c6:light-dark(#46413e,#d4c9c1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.num,h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.num,h1,h2,.big{font-family:"Sofia Sans Condensed","IBM Plex Sans Arabic","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.01em}
 h2{font-size:32px;line-height:1.05;margin:0 0 4px;text-wrap:balance}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .mute{color:var(--mute)}.sm{font-size:13px}
@@ -38,7 +38,11 @@ button{cursor:pointer}
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px;max-width:720px;margin:0 auto}
-.top b{font-size:17px}#sync.ok{color:var(--ink)}
+.top b{font-size:17px}
+.lang{min-height:40px;min-width:44px;border:1.5px solid var(--line);background:none;border-radius:12px;font-weight:700;padding:0 10px;flex:none}
+.topr{display:flex;gap:8px;align-items:center;flex:none}
+[dir=rtl] .hero .big,[dir=rtl] .kpi .num,[dir=rtl] .amt,[dir=rtl] td{font-family:inherit}
+[dir=rtl] h2,[dir=rtl] .big{letter-spacing:0}#sync.ok{color:var(--ink)}
 .who{all:unset;cursor:pointer;min-width:0}.who:focus-visible{outline:3px solid var(--acc)}.pen{color:var(--mute);font-size:14px}
 .yr{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:14px;padding:3px;flex:none}.yr button{min-width:40px;min-height:40px;border:0;background:none;font-size:24px;line-height:1;border-radius:10px}.yr button:active{background:var(--bg)}.yr b{font-size:24px;min-width:56px;text-align:center}
 .pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);color:var(--mute);white-space:nowrap}
@@ -49,14 +53,14 @@ button{cursor:pointer}
 .months button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <header class="top"><button class="who" data-act="name" aria-label="Change name"><b id="hello">Spend Tracker</b> <span class="pen" aria-hidden="true">✎</span><div class="sm mute"><span id="curLbl">Amounts in EGP</span> · <span id="sync">Saved on this phone</span></div></button>
- <div class="yr" role="group" aria-label="Year"><button data-act="yr" data-d="-1" aria-label="Previous year">‹</button><b id="yrLbl" class="num">2027</b><button data-act="yr" data-d="1" aria-label="Next year">›</button></div></header>
+ <div class="topr"><button class="lang" data-act="lang" id="langBtn" aria-label="Language">ع</button><div class="yr" role="group" aria-label="Year"><button data-act="yr" data-d="-1" aria-label="Previous year">‹</button><b id="yrLbl" class="num">2027</b><button data-act="yr" data-d="1" aria-label="Next year">›</button></div></div></header>
 <nav class="months" id="months" aria-label="Month"></nav>
 
 <style>
 .hero{background:var(--acc);color:var(--on);padding:22px 0 20px}
 .hero .lbl{font-weight:600;font-size:15px}
 .hero .big{font-size:clamp(52px,16vw,96px);line-height:.95;margin:4px 0 10px;white-space:nowrap}
-.hero .big small{font-size:.32em;margin-left:6px}
+.hero .big small{font-size:.32em;margin-inline-start:6px}
 .hero .row{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
 .hero .row b{font-family:"Sofia Sans Condensed",sans-serif;font-size:22px;font-weight:800}
 .meter{height:10px;background:rgba(20,12,8,.18);border-radius:6px;margin-top:14px;overflow:hidden}
@@ -67,7 +71,7 @@ button{cursor:pointer}
 .legend{list-style:none;margin:6px 0 0;padding:0}
 .legend li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .legend .dot{width:14px;height:14px;border-radius:4px}
-.amt{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:600}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end;font-weight:600}
 .sec{margin:26px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sec h3{margin:0;font-size:19px}
 .card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
@@ -115,8 +119,8 @@ textarea{resize:vertical;min-height:80px}
 .tot .num{font-size:26px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:start}
 th{font-size:12px;color:var(--mute);font-weight:600}
 tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .neg{color:var(--acc)}
@@ -134,7 +138,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .tabs button[aria-current=page]{color:var(--ink)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page] svg{stroke:var(--acc)}
-.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font-size:34px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:6}
+.fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font-size:34px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:6}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease-out}
@@ -169,9 +173,10 @@ const YK=['income','oneTime','util','other','car','notes'];
 const ONE=['Profit Share','Ramadan Bonus','Eid Bonus','Financials Bonus','School Entry Bonus'];
 function yfresh(names){return{income:{salary:z12(),kpi:z12(),pocket:z12(),savings:z12()},oneTime:(names||ONE).map(n=>({id:uid(),name:n,month:-1,amount:0})),util:Object.fromEntries(UT.map(([k])=>[k,z12()])),other:MO.map(()=>[0,1,2,3,4].map(wk)),car:MO.map(()=>({km:0,amt:0,note:''})),notes:''}}
 function yfix(o){const f=yfresh();for(const k in f)if(o[k]===undefined)o[k]=f[k];for(const k in f.income)if(!Array.isArray(o.income[k]))o.income[k]=z12();for(const k in f.util)if(!Array.isArray(o.util[k]))o.util[k]=z12();if(!Array.isArray(o.other)||o.other.length!==12)o.other=f.other;if(!Array.isArray(o.car)||o.car.length!==12)o.car=f.car;return o}
-function fresh(){const y=new Date().getFullYear();return{v:2,year:y,name:'',cur:'EGP',started:false,budget:0,updated:0,Y:{[y]:yfresh()},
+function fresh(){const y=new Date().getFullYear();return{v:2,lang:(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en',year:y,name:'',cur:'EGP',started:false,budget:0,updated:0,Y:{[y]:yfresh()},
  inst:['Bank Installments','Consumer Finance Installments','Premium Credit Card','Credit Card 2'].map(n=>({id:uid(),name:n,items:[]})),subs:[],fuel:[]}}
 function migrate(o){const f=fresh();if(!o||typeof o!=='object')return f;
+ if(!o.lang)o.lang=f.lang;
  if(o.started===undefined)o.started=!!o.updated;
  if(!o.Y){const y=+o.year||f.year,yd={};YK.forEach(k=>{if(o[k]!==undefined)yd[k]=o[k];delete o[k]});o.Y={[y]:yfix(yd)};
   (o.inst||[]).forEach(g=>(g.items||[]).forEach(it=>{if(Array.isArray(it.paid)){const m={};it.paid.forEach((v,i)=>{if(v)m[y+'-'+String(i+1).padStart(2,'0')]=true});it.paid=m}}))}
@@ -196,7 +201,7 @@ const C=()=>esc(S.cur||'EGP');
 const fmt=v=>Math.round(v).toLocaleString('en-US');
 const sum=a=>a.reduce((s,x)=>s+n(x),0);
 const pad=m=>String(m+1).padStart(2,'0');
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
+const toast=t=>{const e=$('#toast');e.textContent=S.lang==='ar'?tr(t):t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
 
 /* ---- calculations (mirror the workbook) ---- */
 function mDiff(a,b){if(!a||!b)return 0;const[ya,ma]=a.split('-').map(Number),[yb,mb]=b.split('-').map(Number);const d=(yb-ya)*12+(mb-ma)+1;return d>0?d:0}
@@ -241,8 +246,8 @@ const field=(lbl,inner,cls='')=>`<label class="i ${cls}">${esc(lbl)}${inner}</la
 const monthOpts=sel=>`<option value="-1">—</option>`+MO.map((x,i)=>`<option value="${i}"${+sel===i?' selected':''}>${x}</option>`).join('');
 
 /* ---- views ---- */
-function vWelcome(){return`<section class="hero"><div class="wrap"><div class="big num" style="font-size:clamp(44px,13vw,72px)">Welcome</div><p style="margin:0;font-size:17px">Set up your tracker in a few seconds. Everything you enter stays private to you.</p></div></section>
- <div class="wrap"><div class="card" style="margin-top:16px"><div class="f">${field('Your name',`<input class="in" data-k="name" data-live-name value="${esc(S.name)}" placeholder="Optional">`)}${field('Year',`<input class="in" type="number" inputmode="numeric" data-k="year" data-n value="${S.year}">`)}${field('Currency',`<select class="in" data-k="cur" data-live>${CUR.map(x=>`<option${x===S.cur?' selected':''}>${x}</option>`).join('')}</select>`)}${field(`Monthly budget (${C()})`,numIn('budget',S.budget,'Optional'))}</div>
+function vWelcome(){return`<section class="hero"><div class="wrap"><div class="seg" style="background:rgba(20,12,8,.15);max-width:320px"><button data-act="setLang" data-v="en" aria-pressed="${S.lang!=='ar'}">English</button><button data-act="setLang" data-v="ar" aria-pressed="${S.lang==='ar'}">العربية</button></div><div class="big num" style="font-size:clamp(44px,13vw,72px)">Welcome</div><p style="margin:0;font-size:17px">Set up your tracker in a few seconds. Everything you enter stays private to you.</p></div></section>
+ <div class="wrap"><div class="card" style="margin-top:16px"><div class="f">${field('Your name',`<input class="in" data-k="name" data-live-name value="${esc(S.name)}" placeholder="Optional">`)}${field('Year',`<input class="in" type="number" inputmode="numeric" data-k="year" data-n value="${S.year}">`)}${field('Currency',`<select class="in" data-k="cur" data-live>${CUR.map(x=>`<option value="${x}"${x===S.cur?' selected':''}>${x}</option>`).join('')}</select>`)}${field(`Monthly budget (${C()})`,numIn('budget',S.budget,'Optional'))}</div>
  <button class="btn acc" data-act="start" style="width:100%;margin-top:14px">Start tracking</button></div>
  <p class="sm mute">Next: add your salary under <b>Income</b>, your installments under <b>Bills</b>, then use + to log spending as it happens.</p></div>`}
 function vHome(){if(!S.started)return vWelcome();const c=calc(M);const cats=CATS.map(([k,l,col])=>({k,l,col,v:c[k]}));
@@ -265,7 +270,7 @@ function vHome(){if(!S.started)return vWelcome();const c=calc(M);const cats=CATS
   ${due.length?`<div class="card">${due.map(d=>`<div class="due"><div class="t"><div style="font-weight:600">${esc(d.it.name||'Untitled')}</div><div class="sm mute">${esc(d.g.name)}</div></div><span class="amt">${fmt(d.it.monthly)}</span><button class="tick" data-act="paid" data-g="${d.gi}" data-i="${d.ii}" data-m="${M}" aria-pressed="${counted(d.it,S.year,M)}" aria-label="Paid in ${MO[M]}">✓</button></div>`).join('')}</div>`:`<div class="empty">No installments yet. Add them under <b>Bills</b>.</div>`}
   ${renew.length?`<div class="sec"><h3>Renewing in ${MO[M]}</h3></div><div class="card">${renew.map(x=>`<div class="due"><div class="t" style="font-weight:600">${esc(x.name||'Subscription')}</div><span class="amt">${fmt(x.amount)}</span></div>`).join('')}</div>`:''}
   <div class="sec"><h3>The year so far</h3><span class="sm mute">Tap a month</span></div>
-  <div class="cols">${yc.all.map((x,i)=>`<button data-act="month" data-m="${i}" class="${i===M?'on':''}" aria-label="${MO[i]}: spent ${fmt(x.spent)}, income ${fmt(x.income)}"><div class="bar" style="height:${x.spent/mx*88}%"></div>${x.income?`<div class="inc" style="bottom:calc(${x.income/mx*88}% + 20px)"></div>`:''}<span>${MO[i][0]}</span></button>`).join('')}</div>
+  <div class="cols">${yc.all.map((x,i)=>`<button data-act="month" data-m="${i}" class="${i===M?'on':''}" aria-label="${MO[i]}: spent ${fmt(x.spent)}, income ${fmt(x.income)}"><div class="bar" style="height:${x.spent/mx*88}%"></div>${x.income?`<div class="inc" style="bottom:calc(${x.income/mx*88}% + 20px)"></div>`:''}<span>${i+1}</span></button>`).join('')}</div>
   <div class="key"><span><i style="background:var(--ink)"></i>Spent</span><span><i style="background:var(--acc);height:3px;vertical-align:3px"></i>Income</span></div>
  </div>`}
 
@@ -298,7 +303,7 @@ function vBills(){let h=`<div class="wrap"><h2 style="margin-top:6px">Bills</h2>
  else{const ann=S.subs.reduce((s,x)=>s+n(x.amount)*(x.cycle==='Yearly'?1:12),0);
   h+=`<div class="kpis" style="margin:12px 0"><div class="kpi"><span class="sm">Per year</span><span class="num" data-c="subsYear">${fmt(ann)}</span></div><div class="kpi hot"><span class="sm">Marked to cancel</span><span class="num">${S.subs.filter(x=>x.keep==='Cancel').length}</span></div></div>
   ${S.subs.map((x,i)=>`<div class="card"><div class="hd"><input data-k="subs.${i}.name" value="${esc(x.name)}" placeholder="Service name"><button class="x" data-act="del" data-p="subs" data-i="${i}" aria-label="Delete subscription">×</button></div>
-   <div class="f">${field(`Amount (${C()})`,numIn(`subs.${i}.amount`,x.amount))}${field('Billing',`<select class="in" data-k="subs.${i}.cycle" data-live><option${x.cycle==='Monthly'?' selected':''}>Monthly</option><option${x.cycle==='Yearly'?' selected':''}>Yearly</option></select>`)}${field('Renewal date',`<input class="in" type="date" data-k="subs.${i}.renew" data-live value="${esc(x.renew)}">`)}${field('Keep or cancel',`<select class="in" data-k="subs.${i}.keep" data-live><option${x.keep!=='Cancel'?' selected':''}>Keep</option><option${x.keep==='Cancel'?' selected':''}>Cancel</option></select>`)}</div></div>`).join('')||'<div class="empty">No subscriptions yet.</div>'}
+   <div class="f">${field(`Amount (${C()})`,numIn(`subs.${i}.amount`,x.amount))}${field('Billing',`<select class="in" data-k="subs.${i}.cycle" data-live><option value="Monthly"${x.cycle==='Monthly'?' selected':''}>Monthly</option><option value="Yearly"${x.cycle==='Yearly'?' selected':''}>Yearly</option></select>`)}${field('Renewal date',`<input class="in" type="date" data-k="subs.${i}.renew" data-live value="${esc(x.renew)}">`)}${field('Keep or cancel',`<select class="in" data-k="subs.${i}.keep" data-live><option value="Keep"${x.keep!=='Cancel'?' selected':''}>Keep</option><option value="Cancel"${x.keep==='Cancel'?' selected':''}>Cancel</option></select>`)}</div></div>`).join('')||'<div class="empty">No subscriptions yet.</div>'}
   <button class="btn solid" data-act="addSub" style="width:100%;margin-top:10px">Add subscription</button>`}
  return h+'</div>'}
 const instLine=d=>`<span>${S.year}: <b>${d.yearMonths} months · ${fmt(d.yearAmt)}</b></span><span>Paid so far <b>${d.done}</b></span><span>Total months <b>${d.total||'—'}</b></span><span>Left <b>${d.total?d.left:'—'}</b></span><span>Total <b>${fmt(d.totalAmt)}</b></span><span>Remaining <b>${fmt(d.remain)}</b></span>`;
@@ -329,7 +334,7 @@ function vYear(){const y=yearCalc(),t=y.t;
  <div class="scroll"><table><thead><tr><th>Year</th><th>Income</th><th>Spent</th><th>Left</th></tr></thead><tbody>${allYears().map(r=>`<tr><td><button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="goYear" data-y="${r.y}">${r.y}</button></td><td>${fmt(r.income)}</td><td>${fmt(r.spent)}</td><td class="${r.rem<0?'neg':''}"><b>${fmt(r.rem)}</b></td></tr>`).join('')}</tbody></table></div>
  <div class="sec"><h3>Notes for next year</h3></div><textarea class="in" data-k="notes" placeholder="What to change in ${S.year+1}…">${esc(D().notes)}</textarea>
  <div class="sec"><h3>Settings</h3></div>
- <div class="card"><div class="f">${field('Your name',`<input class="in" data-k="name" data-live-name value="${esc(S.name)}">`)}${field('Year shown',`<input class="in" type="number" inputmode="numeric" data-k="year" data-n data-live value="${S.year}">`)}${field(`Monthly budget target (${C()})`,numIn('budget',S.budget))}${field('Currency',`<select class="in" data-k="cur" data-live>${CUR.map(x=>`<option${x===S.cur?' selected':''}>${x}</option>`).join('')}</select>`)}</div></div>
+ <div class="card"><div class="f">${field('Your name',`<input class="in" data-k="name" data-live-name value="${esc(S.name)}">`)}${field('Year shown',`<input class="in" type="number" inputmode="numeric" data-k="year" data-n data-live value="${S.year}">`)}${field('Language',`<select class="in" data-k="lang" data-live><option value="en"${S.lang!=='ar'?' selected':''}>English</option><option value="ar"${S.lang==='ar'?' selected':''}>العربية</option></select>`)}${field(`Monthly budget target (${C()})`,numIn('budget',S.budget))}${field('Currency',`<select class="in" data-k="cur" data-live>${CUR.map(x=>`<option value="${x}"${x===S.cur?' selected':''}>${x}</option>`).join('')}</select>`)}</div></div>
  <div class="sec"><h3>Backup</h3></div>
  <p class="sm mute" style="margin-top:0">Your entries never leave your phone: nobody else, including whoever shared this app, can see them. Export a backup now and then, and import it to move your data to a new phone.</p>
  <div class="f"><button class="btn solid" data-act="export">Export backup</button><button class="btn ghost" data-act="import">Import backup</button><button class="btn ghost" data-act="copyCsv">Copy summary (CSV)</button><button class="btn danger" data-act="reset" id="resetBtn">Erase all data</button></div></div>`}
@@ -347,8 +352,8 @@ function openAdd(kind='spend'){const d=defDate();const lastPrice=S.fuel.length?S
  $('#sheet').innerHTML=`<div class="hd"><h2 style="font-size:28px">Quick add</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
  <div class="seg">${k.map(([v,l])=>`<button data-act="kind" data-v="${v}" aria-pressed="${kind===v}">${l}</button>`).join('')}</div>
  <form id="qf" data-kind="${kind}" style="margin-top:12px">${body}<button class="btn acc" style="width:100%;margin-top:14px" type="submit">Add</button></form>`;
- $('#sheetBg').classList.add('open');setTimeout(()=>{const f=$('#qa')||$('#ql');f&&f.focus()},150)}
-function openName(){$('#sheet').innerHTML=`<div class="hd"><h2 style="font-size:28px">Your name</h2><button class="x" data-act="close" aria-label="Close">×</button></div><label class="i">Shown at the top of the app<input class="in" id="qnm" value="${esc(S.name)}" placeholder="Your name" autocomplete="name"></label><button class="btn acc" data-act="saveName" style="width:100%;margin-top:14px">Save</button>`;$('#sheetBg').classList.add('open');setTimeout(()=>$('#qnm').focus(),150)}
+ $('#sheetBg').classList.add('open');applyLang($('#sheet'));setTimeout(()=>{const f=$('#qa')||$('#ql');f&&f.focus()},150)}
+function openName(){$('#sheet').innerHTML=`<div class="hd"><h2 style="font-size:28px">Your name</h2><button class="x" data-act="close" aria-label="Close">×</button></div><label class="i">Shown at the top of the app<input class="in" id="qnm" value="${esc(S.name)}" placeholder="Your name" autocomplete="name"></label><button class="btn acc" data-act="saveName" style="width:100%;margin-top:14px">Save</button>`;$('#sheetBg').classList.add('open');applyLang($('#sheet'));setTimeout(()=>$('#qnm').focus(),150)}
 function closeAdd(){$('#sheetBg').classList.remove('open')}
 function submitAdd(f){const kind=f.dataset.kind,v=id=>{const e=$(id);return e?e.value:''};
  if(kind==='spend'){const a=n(v('#qa'));const dt=v('#qd');if(!a||!dt)return toast('Enter an amount');const[yy,mm,dd]=dt.split('-').map(Number);
@@ -357,6 +362,92 @@ function submitAdd(f){const kind=f.dataset.kind,v=id=>{const e=$(id);return e?e.
  if(kind==='util'){const a=n(v('#qa')),m=+v('#qm');if(!a)return toast('Enter an amount');D().util[v('#qc')][m]=a;M=m;toast('Bill saved')}
  if(kind==='car'){const a=n(v('#qa')),m=+v('#qm');const c=D().car[m];c.amt=n(c.amt)+a;if(n(v('#qo')))c.km=n(v('#qo'));const note=v('#qn').trim();if(note)c.note=c.note?c.note+'; '+note:note;M=m;toast('Car cost added')}
  save();closeAdd();render()}
+
+/* ---- language ---- */
+const AR_MO={Jan:'يناير',Feb:'فبراير',Mar:'مارس',Apr:'أبريل',May:'مايو',Jun:'يونيو',Jul:'يوليو',Aug:'أغسطس',Sep:'سبتمبر',Oct:'أكتوبر',Nov:'نوفمبر',Dec:'ديسمبر'};
+const AR_CUR={EGP:'ج.م',SAR:'ر.س',AED:'د.إ',KWD:'د.ك',QAR:'ر.ق',BHD:'د.ب',OMR:'ر.ع',JOD:'د.أ',USD:'$',EUR:'€',GBP:'£'};
+const AR={
+'Spend Tracker':'مصروفاتي','Month':'الشهر','Spend':'المصروفات','Bills':'الفواتير','Income':'الدخل','Year':'السنة','Sections':'الأقسام',
+'Quick add':'إضافة سريعة','Change name':'تغيير الاسم','Previous year':'السنة السابقة','Next year':'السنة التالية','Language':'اللغة','Close':'إغلاق',
+'Saved on this device':'محفوظ على هذا الجهاز','Saved on this phone':'محفوظ على هذا الموبايل','Synced to your account':'متزامن مع حسابك',
+'Welcome':'أهلاً بيك','Set up your tracker in a few seconds. Everything you enter stays private to you.':'جهّز حسابك في ثواني. كل اللي هتسجله بيفضل خاص بيك.',
+'Your name':'اسمك','Optional':'اختياري','Currency':'العملة','Start tracking':'ابدأ','Next: add your salary under':'بعد كده: ضيف مرتبك في',
+', your installments under':'، وأقساطك في',', then use + to log spending as it happens.':'، واستخدم + لتسجيل أي مصروف أول بأول.',
+'Shown at the top of the app':'بيظهر أعلى التطبيق','Save':'حفظ','Name saved':'تم حفظ الاسم',
+'Income':'الدخل','Spent':'المصروف','Budget':'الميزانية','Installments':'الأقساط','Subscriptions':'الاشتراكات','Utilities':'الفواتير والمرافق',
+'Other spendings':'مصروفات أخرى','Car maintenance':'صيانة السيارة','Fuel':'البنزين','Counted automatically · tap to skip':'بتتحسب تلقائي · اضغط للاستثناء',
+'No installments yet. Add them under':'مفيش أقساط لسه. ضيفها من','The year so far':'السنة لحد دلوقتي','Tap a month':'اختار شهر',
+'Weekly':'أسبوعي','Car':'السيارة','Month total':'إجمالي الشهر','Notes':'ملاحظات','Supermarket':'سوبر ماركت','Vegetables':'خضار','Fruits':'فاكهة',
+'Medicine':'أدوية','Dessert':'حلويات','Hanging out':'خروجات','Clothes':'لبس','Others':'أخرى','Rent':'الإيجار','Gas':'الغاز','Electricity':'الكهرباء',
+'Water':'المياه','Mobile phone':'الموبايل','Landline':'التليفون الأرضي','Internet':'الإنترنت','Utilities by month':'الفواتير حسب الشهر','Total':'الإجمالي',
+'Add fill-up':'إضافة تفويلة','No fill-ups logged yet.':'مفيش تفويلات متسجلة لسه.','Date':'التاريخ','Liters':'لترات','Odometer':'العداد','Odometer (km)':'العداد (كم)',
+'No date':'بدون تاريخ','Delete fill-up':'حذف التفويلة','Car maintenance this year':'صيانة السيارة السنة دي','KM':'كم','Paid':'المدفوع','Oil change, tyres…':'تغيير زيت، كاوتش…',
+'Monthly total':'الإجمالي الشهري','Still to pay':'المتبقي للدفع','Group name':'اسم المجموعة','Item name':'اسم القسط','Delete item':'حذف القسط','Start':'البداية','End':'النهاية',
+'Outside start–end':'خارج مدة القسط','Total months':'عدد الشهور','Paid so far':'اتدفع لحد دلوقتي','Left':'المتبقي','Remaining':'المبلغ المتبقي',
+'Bank Installments':'أقساط البنك','Consumer Finance Installments':'أقساط التمويل الاستهلاكي','Premium Credit Card':'بطاقة ائتمان بريميوم','Credit Card 2':'بطاقة ائتمان 2',
+'Per year':'في السنة','Marked to cancel':'محددة للإلغاء','Service name':'اسم الخدمة','Delete subscription':'حذف الاشتراك','Billing':'الدفع','Monthly':'شهري','Yearly':'سنوي',
+'Renewal date':'تاريخ التجديد','Keep or cancel':'إبقاء أو إلغاء','Keep':'إبقاء','Cancel':'إلغاء','No subscriptions yet.':'مفيش اشتراكات لسه.','Add subscription':'إضافة اشتراك',
+'Salary':'المرتب','KPI (variable)':'KPI (متغير)','KPI':'KPI','Pocket money / other':'مصروف جيب / أخرى','Other savings':'مدخرات أخرى',
+'Repeat salary every month':'كرّر المرتب كل شهر','Repeat savings every month':'كرّر المدخرات كل شهر','One-time payments':'دفعات لمرة واحدة',
+'Pick the month received':'اختار شهر الاستلام','Payment name':'اسم الدفعة','Delete payment':'حذف الدفعة','Month received':'شهر الاستلام','+ Add one-time payment':'+ إضافة دفعة',
+'Income by month':'الدخل حسب الشهر','Pocket':'مصروف جيب','Savings':'مدخرات','One-time':'مرة واحدة',
+'Profit Share':'أرباح','Ramadan Bonus':'منحة رمضان','Eid Bonus':'منحة العيد','Financials Bonus':'مكافأة الميزانية','School Entry Bonus':'منحة المدارس',
+'Your yearly review fills in as you log.':'ملخص السنة بيتملي مع كل تسجيل.','Total income':'إجمالي الدخل','Total spent':'إجمالي المصروف','Biggest category':'أكبر بند',
+'Fuel average / month':'متوسط البنزين / شهر','Installments finished':'أقساط خلصت','Subscriptions to cancel':'اشتراكات هتتلغي','Month by month':'شهر بشهر',
+'All years':'كل السنين','Tap a year to open it':'اضغط على السنة لفتحها','Notes for next year':'ملاحظات للسنة الجاية','Settings':'الإعدادات','Year shown':'السنة المعروضة',
+'Backup':'نسخة احتياطية','Export backup':'تصدير نسخة','Import backup':'استيراد نسخة','Copy summary (CSV)':'نسخ الملخص (CSV)','Erase all data':'مسح كل البيانات',
+'Tap again to erase':'اضغط تاني للمسح','Spending':'مصروف','Utility bill':'فاتورة','Category':'البند','Note':'ملاحظة','Bill':'الفاتورة','Add':'إضافة',
+'Untitled':'بدون اسم','Subscription':'اشتراك','Installment':'قسط','All set':'تمام، جاهز','Removed':'اتحذف','Bill saved':'اتحفظت الفاتورة','Car cost added':'اتضافت تكلفة السيارة',
+'Backup saved':'اتحفظت النسخة','Backup downloaded':'اتنزلت النسخة','Backup copied to clipboard':'اتنسخت النسخة','Could not export here':'مش هينفع التصدير هنا',
+'Backup restored':'اترجعت النسخة','That file is not a tracker backup':'الملف ده مش نسخة من التطبيق','Enter an amount':'اكتب المبلغ','Enter liters and price':'اكتب اللترات والسعر',
+'Summary copied — paste into Excel':'اتنسخ الملخص — الصقه في Excel','Copy not allowed here':'النسخ مش مسموح هنا','All data erased':'اتمسحت كل البيانات','Name saved':'اتحفظ الاسم',
+'Your entries never leave your phone: nobody else, including whoever shared this app, can see them. Export a backup now and then, and import it to move your data to a new phone.':'بياناتك مش بتخرج من موبايلك، ومحدش غيرك يقدر يشوفها حتى اللي بعتلك التطبيق. اعمل نسخة احتياطية من وقت للتاني، واستوردها لو غيرت الموبايل.',
+'Your entries are private to you: nobody else who opens this tracker, including whoever shared it, can see them. They save on this device and, when you\'re signed in to Claude with access to save, to your account so they follow you to other devices.':'بياناتك خاصة بيك ومحدش غيرك يقدر يشوفها. بتتحفظ على الجهاز ده، ولو مسجل دخول في Claude بتتحفظ في حسابك كمان.',
+'Budget used':'الميزانية المستخدمة','km':'كم','Other':'أخرى','Average consumption from odometer readings:':'متوسط الاستهلاك من قراءات العداد:'};
+const AR_P=[
+[/^(.+)'s Spend Tracker$/,(m,a)=>'مصروفات '+a],
+[/^Left in (\w+) (\d{4})$/,(m,a,b)=>'المتبقي في '+mo(a)+' '+b],
+[/^(\d{4}) at a glance$/,(m,a)=>'ملخص '+a],
+[/^(\d{4}): every month from start to end counts automatically\. Tap a month only to skip it\.$/,(m,a)=>a+': كل شهر من البداية للنهاية بيتحسب تلقائي. اضغط على شهر بس لو عايز تستثنيه.'],
+[/^(\d{4}):$/,(m,a)=>a+':'],
+[/^(\d+) months · (.+)$/,(m,a,b)=>a+' شهر · '+b],
+[/^(.+)\/mo$/,(m,a)=>a+'/شهر'],
+[/^\+ Add to (.+)$/,(m,a)=>'+ إضافة إلى '+tr(a)],
+[/^(\w+): spent (.+), income (.+)$/,(m,a,b,c)=>mo(a)+': مصروف '+b+'، دخل '+c],
+[/^(\w+) fuel$/,(m,a)=>'بنزين '+mo(a)],[/^(\w+) income$/,(m,a)=>'دخل '+mo(a)],[/^(\w+) total$/,(m,a)=>'إجمالي '+mo(a)],
+[/^Income · (\w+)$/,(m,a)=>'الدخل · '+mo(a)],[/^Spending · (\w+)$/,(m,a)=>'المصروفات · '+mo(a)],
+[/^Installments for (\w+)$/,(m,a)=>'أقساط '+mo(a)],[/^Renewing in (\w+)$/,(m,a)=>'بيتجدد في '+mo(a)],
+[/^Where (\w+)'s money went$/,(m,a)=>'فلوس '+mo(a)+' راحت فين'],
+[/^Nothing logged for (\w+) yet\. Tap \+ to add your first spending\.$/,(m,a)=>'مفيش حاجة متسجلة في '+mo(a)+' لسه. اضغط + لإضافة أول مصروف.'],
+[/^What to change in (\d+)…$/,(m,a)=>'إيه اللي عايز تغيّره في '+a+'…'],
+[/^Week (\d)$/,(m,a)=>'الأسبوع '+a],
+[/^(.+) is your biggest category so far\.$/,(m,a)=>'أكبر بند لحد دلوقتي: '+tr(a)+'.'],
+[/^(\d+)% of monthly budget used$/,(m,a)=>'استخدمت '+a+'% من الميزانية الشهرية'],
+[/^Amounts in (\w+)$/,(m,a)=>'المبالغ بالـ'+cur(a)],
+[/^(\w+) \/ liter$/,(m,a)=>cur(a)+' / لتر'],
+[/^(.+) \((EGP|SAR|AED|KWD|QAR|BHD|OMR|JOD|USD|EUR|GBP)\)$/,(m,a,b)=>tr(a)+' ('+cur(b)+')'],
+[/^Monthly budget$/,()=>'الميزانية الشهرية'],[/^Monthly budget target$/,()=>'الميزانية الشهرية المستهدفة'],[/^Amount$/,()=>'المبلغ'],[/^Paid$/,()=>'المدفوع'],
+[/^Monthly$/,()=>'شهري'],[/^Paid in (\w+)$/,(m,a)=>'المدفوع في '+mo(a)],
+[/^([\d,.]+) (EGP|SAR|AED|KWD|QAR|BHD|OMR|JOD|USD|EUR|GBP)$/,(m,a,b)=>a+' '+cur(b)],
+[/^Added (.+) to (\w+) week (\d)$/,(m,a,b,c)=>'اتضاف '+a+' على '+mo(b)+' الأسبوع '+c],
+[/^Fill-up added · (.+?) (\w+)$/,(m,a,b)=>'اتضافت التفويلة · '+a+' '+cur(b)],
+[/^Same (salary|savings) set for all 12 months$/,(m,a)=>'نفس '+(a==='salary'?'المرتب':'المدخرات')+' اتحط في الـ 12 شهر'],
+[/^Enter (salary|savings) for (\w+) first$/,(m,a,b)=>'اكتب '+(a==='salary'?'المرتب':'المدخرات')+' لشهر '+mo(b)+' الأول'],
+[/^Showing (\d+)$/,(m,a)=>'سنة '+a],
+[/^(\w+) (\d{4}) skipped$/,(m,a,b)=>'اتستثنى '+mo(a)+' '+b],[/^(\w+) (\d{4}) counted$/,(m,a,b)=>'اتحسب '+mo(a)+' '+b],
+[/^(\d+)%$/,m=>m]];
+function mo(a){return AR_MO[a]||a}
+function cur(a){return AR_CUR[a]||a}
+function tr(t){if(AR[t]!==undefined)return AR[t];if(AR_MO[t])return AR_MO[t];if(AR_CUR[t])return AR_CUR[t];for(const[r,f]of AR_P){const m=t.match(r);if(m)return f(...m)}return t}
+const ORIG=new WeakMap();
+function applyLang(root){const ar=S.lang==='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+ const scope=root||document.body;
+ const w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);let nd;
+ while(nd=w.nextNode()){const p=nd.parentElement;if(!p||p.closest('script,style,textarea'))continue;let o=ORIG.get(nd);if(o===undefined){o=nd.nodeValue;ORIG.set(nd,o)}
+  const tt=o.trim();if(!tt){continue}const v=ar?o.replace(tt,()=>tr(tt)):o;if(nd.nodeValue!==v)nd.nodeValue=v}
+ scope.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>['placeholder','aria-label','title'].forEach(a=>{if(!e.hasAttribute(a))return;const k='data-o-'+a;if(!e.hasAttribute(k))e.setAttribute(k,e.getAttribute(a));const o=e.getAttribute(k);e.setAttribute(a,ar?tr(o):o)}));
+ if(!root){const lb=$('#langBtn');if(lb){lb.textContent=ar?'EN':'ع';lb.setAttribute('aria-label',ar?'English':'العربية')}
+  const yb=document.querySelectorAll('.yr button');if(yb.length===2){yb[0].textContent=ar?'›':'‹';yb[1].textContent=ar?'‹':'›'}}}
 
 /* ---- render ---- */
 function render(){
@@ -367,8 +458,9 @@ function render(){
  $('#view').innerHTML=v();
  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#months').style.display=tab==='year'?'none':'';
+ applyLang();
  const on=$('#months [aria-pressed=true]');on&&on.scrollIntoView({block:'nearest',inline:'center'})}
-function calcs(){document.querySelectorAll('[data-c]').forEach(e=>{const[k,a,b]=e.dataset.c.split(':');let t='';
+function calcs(){if(S.lang==='ar')setTimeout(()=>document.querySelectorAll('[data-c]').forEach(e=>applyLang(e)));document.querySelectorAll('[data-c]').forEach(e=>{const[k,a,b]=e.dataset.c.split(':');let t='';
  if(k==='oth')t=fmt(calc(M).other);if(k==='wk')t=fmt(otherWeek(M,+a));if(k==='util')t=fmt(calc(M).util);if(k==='inc')t=fmt(calc(M).income);
  if(k==='fuel')t=fmt(fuelTot(S.fuel[+a]))+' '+(S.cur||'EGP');if(k==='subsYear')t=fmt(S.subs.reduce((s,x)=>s+n(x.amount)*(x.cycle==='Yearly'?1:12),0));
  if(k==='inst'){e.innerHTML=instLine(instInfo(S.inst[+a].items[+b]));return}e.textContent=t})}
@@ -386,6 +478,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='sub'){sub[b.dataset.s]=b.dataset.v;render()}
  if(a==='paid'){const it=S.inst[g].items[i],m=+b.dataset.m,k=key(S.year,m);if(!inRange(it,S.year,m))return;it.skip=it.skip||{};if(it.skip[k])delete it.skip[k];else it.skip[k]=true;save();render();toast(it.skip[k]?`${MO[m]} ${S.year} skipped`:`${MO[m]} ${S.year} counted`)}
  if(a==='goYear'){S.year=+b.dataset.y;M=now.getFullYear()===S.year?now.getMonth():0;tab='home';save();render();scrollTo(0,0)}
+ if(a==='lang'||a==='setLang'){S.lang=a==='lang'?(S.lang==='ar'?'en':'ar'):b.dataset.v;save();render();return}
  if(a==='yr'){S.year+=+b.dataset.d;M=now.getFullYear()===S.year?now.getMonth():0;save();render();toast('Showing '+S.year)}
  if(a==='name')openName();
  if(a==='saveName'){S.name=$('#qnm').value.trim();save();closeAdd();render();toast('Name saved')}
