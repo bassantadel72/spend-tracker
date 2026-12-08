@@ -164,7 +164,7 @@ const CUR=['EGP','SAR','AED','KWD','QAR','BHD','OMR','JOD','USD','EUR','GBP'];
 const z12=()=>Array(12).fill(0);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const wk=()=>{const o={note:''};OTH.forEach(([k])=>o[k]=0);return o};
-const item=()=>({id:uid(),name:'',monthly:0,start:'',end:'',before:0,paid:{}});
+const item=()=>({id:uid(),name:'',monthly:0,start:'',end:'',skip:{}});
 const YK=['income','oneTime','util','other','car','notes'];
 const ONE=['Profit Share','Ramadan Bonus','Eid Bonus','Financials Bonus','School Entry Bonus'];
 function yfresh(names){return{income:{salary:z12(),kpi:z12(),pocket:z12(),savings:z12()},oneTime:(names||ONE).map(n=>({id:uid(),name:n,month:-1,amount:0})),util:Object.fromEntries(UT.map(([k])=>[k,z12()])),other:MO.map(()=>[0,1,2,3,4].map(wk)),car:MO.map(()=>({km:0,amt:0,note:''})),notes:''}}
@@ -200,13 +200,15 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 
 /* ---- calculations (mirror the workbook) ---- */
 function mDiff(a,b){if(!a||!b)return 0;const[ya,ma]=a.split('-').map(Number),[yb,mb]=b.split('-').map(Number);const d=(yb-ya)*12+(mb-ma)+1;return d>0?d:0}
-function inRange(it,y,m){const k=key(y,m);if(it.start&&k<it.start)return false;if(it.end&&k>it.end)return false;return true}
-function instInfo(it){const total=mDiff(it.start,it.end),ks=Object.keys(it.paid).filter(k=>it.paid[k]),paidAll=ks.length,paidIn=ks.filter(k=>k.startsWith(S.year+'-')).length,left=total?Math.max(0,total-n(it.before)-paidAll):0;let yearMonths=0;for(let m=0;m<12;m++)if(it.start&&it.end&&inRange(it,S.year,m))yearMonths++;return{total,paidIn,paidAll,left,yearMonths,yearAmt:n(it.monthly)*yearMonths,totalAmt:n(it.monthly)*total,remain:n(it.monthly)*left}}
+function inRange(it,y,m){if(!it.start)return false;const k=key(y,m);if(k<it.start)return false;if(it.end&&k>it.end)return false;return true}
+const counted=(it,y,m)=>inRange(it,y,m)&&!(it.skip&&it.skip[key(y,m)]);
+const NOWK=key(now.getFullYear(),now.getMonth());
+function instInfo(it){const total=mDiff(it.start,it.end);let done=0,yearMonths=0,doneYear=0;if(it.start){const[sy,sm]=it.start.split('-').map(Number);const last=it.end||NOWK;let y=sy,m=sm-1;for(let g=0;g<1200;g++){const k=key(y,m);if(k>last)break;if(counted(it,y,m)&&k<=NOWK){done++;if(y===S.year)doneYear++}if(++m>11){m=0;y++}}}for(let m=0;m<12;m++)if(counted(it,S.year,m))yearMonths++;const left=total?Math.max(0,total-done):0;return{total,done,doneYear,left,yearMonths,yearAmt:n(it.monthly)*yearMonths,totalAmt:n(it.monthly)*total,remain:n(it.monthly)*left}}
 const otherWeek=(m,w)=>OTH.reduce((s,[k])=>s+n(D().other[m][w][k]),0);
 const fuelTot=f=>n(f.liters)*n(f.price);
 function calc(m){
  const income=n(D().income.salary[m])+n(D().income.kpi[m])+n(D().income.pocket[m])+n(D().income.savings[m])+D().oneTime.filter(o=>+o.month===m).reduce((s,o)=>s+n(o.amount),0);
- let inst=0;S.inst.forEach(g=>g.items.forEach(it=>{if(it.paid[key(S.year,m)])inst+=n(it.monthly)}));
+ let inst=0;S.inst.forEach(g=>g.items.forEach(it=>{if(counted(it,S.year,m))inst+=n(it.monthly)}));
  const subs=S.subs.reduce((s,x)=>s+(x.cycle==='Yearly'?(x.renew&&+x.renew.slice(5,7)===m+1?n(x.amount):0):n(x.amount)),0);
  const util=UT.reduce((s,[k])=>s+n(D().util[k][m]),0);
  const other=[0,1,2,3,4].reduce((s,w)=>s+otherWeek(m,w),0);
@@ -215,7 +217,7 @@ function calc(m){
  const fuel=S.fuel.filter(f=>(f.date||'').startsWith(pre)).reduce((s,f)=>s+fuelTot(f),0);
  const spent=inst+subs+util+other+car+fuel;
  return{income,inst,subs,util,other,car,fuel,spent,rem:income-spent}}
-function allYears(){const ys=new Set(Object.keys(S.Y).map(Number));S.fuel.forEach(f=>f.date&&ys.add(+f.date.slice(0,4)));S.inst.forEach(g=>g.items.forEach(it=>Object.keys(it.paid).forEach(k=>ys.add(+k.slice(0,4)))));ys.add(S.year);const keep=S.year;const out=[...ys].filter(y=>y>1999&&y<2101).sort((a,b)=>a-b).map(y=>{S.year=y;const t=yearCalc().t;return{y,...t}});S.year=keep;return out.filter(r=>r.y===keep||r.income||r.spent)}
+function allYears(){const ys=new Set(Object.keys(S.Y).map(Number));S.fuel.forEach(f=>f.date&&ys.add(+f.date.slice(0,4)));S.inst.forEach(g=>g.items.forEach(it=>{if(it.start){const a=+it.start.slice(0,4),z=it.end?+it.end.slice(0,4):Math.max(a,S.year);for(let y=a;y<=z&&y<=a+40;y++)ys.add(y)}}));ys.add(S.year);const keep=S.year;const out=[...ys].filter(y=>y>1999&&y<2101).sort((a,b)=>a-b).map(y=>{S.year=y;const t=yearCalc().t;return{y,...t}});S.year=keep;return out.filter(r=>r.y===keep||r.income||r.spent)}
 const yearCalc=()=>{const all=MO.map((_,m)=>calc(m));const t={};['income','inst','subs','util','other','car','fuel','spent','rem'].forEach(k=>t[k]=sum(all.map(c=>c[k])));return{all,t}};
 
 /* ---- storage: this device + the person's Claude account ---- */
@@ -259,8 +261,8 @@ function vHome(){if(!S.started)return vWelcome();const c=calc(M);const cats=CATS
  <div class="wrap">
   <ul class="legend">${cats.map(x=>`<li><span class="dot" style="background:var(${x.col})"></span><span>${x.l}${c.spent&&x.v?` <span class="sm mute">${Math.round(x.v/c.spent*100)}%</span>`:''}</span><span class="amt">${fmt(x.v)}</span></li>`).join('')}</ul>
   ${c.spent?'':'<p class="sm mute">Nothing logged for '+MO[M]+' yet. Tap + to add your first spending.</p>'}
-  <div class="sec"><h3>Installments for ${MO[M]}</h3><span class="sm mute">Tap ✓ when paid</span></div>
-  ${due.length?`<div class="card">${due.map(d=>`<div class="due"><div class="t"><div style="font-weight:600">${esc(d.it.name||'Untitled')}</div><div class="sm mute">${esc(d.g.name)}</div></div><span class="amt">${fmt(d.it.monthly)}</span><button class="tick" data-act="paid" data-g="${d.gi}" data-i="${d.ii}" data-m="${M}" aria-pressed="${!!d.it.paid[key(S.year,M)]}" aria-label="Paid in ${MO[M]}">✓</button></div>`).join('')}</div>`:`<div class="empty">No installments yet. Add them under <b>Bills</b>.</div>`}
+  <div class="sec"><h3>Installments for ${MO[M]}</h3><span class="sm mute">Counted automatically · tap to skip</span></div>
+  ${due.length?`<div class="card">${due.map(d=>`<div class="due"><div class="t"><div style="font-weight:600">${esc(d.it.name||'Untitled')}</div><div class="sm mute">${esc(d.g.name)}</div></div><span class="amt">${fmt(d.it.monthly)}</span><button class="tick" data-act="paid" data-g="${d.gi}" data-i="${d.ii}" data-m="${M}" aria-pressed="${counted(d.it,S.year,M)}" aria-label="Paid in ${MO[M]}">✓</button></div>`).join('')}</div>`:`<div class="empty">No installments yet. Add them under <b>Bills</b>.</div>`}
   ${renew.length?`<div class="sec"><h3>Renewing in ${MO[M]}</h3></div><div class="card">${renew.map(x=>`<div class="due"><div class="t" style="font-weight:600">${esc(x.name||'Subscription')}</div><span class="amt">${fmt(x.amount)}</span></div>`).join('')}</div>`:''}
   <div class="sec"><h3>The year so far</h3><span class="sm mute">Tap a month</span></div>
   <div class="cols">${yc.all.map((x,i)=>`<button data-act="month" data-m="${i}" class="${i===M?'on':''}" aria-label="${MO[i]}: spent ${fmt(x.spent)}, income ${fmt(x.income)}"><div class="bar" style="height:${x.spent/mx*88}%"></div>${x.income?`<div class="inc" style="bottom:calc(${x.income/mx*88}% + 20px)"></div>`:''}<span>${MO[i][0]}</span></button>`).join('')}</div>
@@ -289,8 +291,8 @@ function vBills(){let h=`<div class="wrap"><h2 style="margin-top:6px">Bills</h2>
   h+=`<div class="kpis" style="margin:12px 0"><div class="kpi"><span class="sm">Monthly total</span><span class="num">${fmt(allMon)}</span></div><div class="kpi hot"><span class="sm">Still to pay</span><span class="num">${fmt(allRem)}</span></div></div>`;
   S.inst.forEach((g,gi)=>{h+=`<div class="sec"><input class="in" style="font-weight:700;border:0;padding:0;background:none;font-size:19px;min-height:36px" data-k="inst.${gi}.name" value="${esc(g.name)}" aria-label="Group name"><span class="amt">${fmt(g.items.reduce((s,it)=>s+n(it.monthly),0))}/mo</span></div>`;
    g.items.forEach((it,ii)=>{const d=instInfo(it);h+=`<div class="card"><div class="hd"><input data-k="inst.${gi}.items.${ii}.name" value="${esc(it.name)}" placeholder="Item name"><button class="x" data-act="delInst" data-g="${gi}" data-i="${ii}" aria-label="Delete item">×</button></div>
-    <div class="f">${field(`Monthly (${C()})`,numIn(`inst.${gi}.items.${ii}.monthly`,it.monthly))}${field('Months paid before using the app',numIn(`inst.${gi}.items.${ii}.before`,it.before,'0'))}${field('Start',`<input class="in" type="month" data-k="inst.${gi}.items.${ii}.start" value="${esc(it.start)}">`)}${field('End',`<input class="in" type="month" data-k="inst.${gi}.items.${ii}.end" value="${esc(it.end)}">`)}</div>
-    <div class="sm mute" style="margin-top:10px">Paid in ${S.year} — tap a month</div><div class="chips" style="margin-top:6px">${MO.map((x,m)=>{const on=inRange(it,S.year,m);return`<button data-act="paid" data-g="${gi}" data-i="${ii}" data-m="${m}" aria-pressed="${!!it.paid[key(S.year,m)]}"${on?'':' disabled title="Outside start–end"'}>${x}</button>`}).join('')}</div>
+    <div class="f">${field(`Monthly (${C()})`,numIn(`inst.${gi}.items.${ii}.monthly`,it.monthly))}${field('Start',`<input class="in" type="month" data-k="inst.${gi}.items.${ii}.start" data-live value="${esc(it.start)}">`)}${field('End',`<input class="in" type="month" data-k="inst.${gi}.items.${ii}.end" data-live value="${esc(it.end)}">`)}</div>
+    <div class="sm mute" style="margin-top:10px">${S.year}: every month from start to end counts automatically. Tap a month only to skip it.</div><div class="chips" style="margin-top:6px">${MO.map((x,m)=>{const on=inRange(it,S.year,m);return`<button data-act="paid" data-g="${gi}" data-i="${ii}" data-m="${m}" aria-pressed="${counted(it,S.year,m)}"${on?'':' disabled title="Outside start–end"'}>${x}</button>`}).join('')}</div>
     <div class="derived" data-c="inst:${gi}:${ii}">${instLine(d)}</div></div>`});
    h+=`<button class="btn ghost" data-act="addInst" data-g="${gi}" style="width:100%">+ Add to ${esc(g.name)}</button>`})}
  else{const ann=S.subs.reduce((s,x)=>s+n(x.amount)*(x.cycle==='Yearly'?1:12),0);
@@ -299,7 +301,7 @@ function vBills(){let h=`<div class="wrap"><h2 style="margin-top:6px">Bills</h2>
    <div class="f">${field(`Amount (${C()})`,numIn(`subs.${i}.amount`,x.amount))}${field('Billing',`<select class="in" data-k="subs.${i}.cycle" data-live><option${x.cycle==='Monthly'?' selected':''}>Monthly</option><option${x.cycle==='Yearly'?' selected':''}>Yearly</option></select>`)}${field('Renewal date',`<input class="in" type="date" data-k="subs.${i}.renew" data-live value="${esc(x.renew)}">`)}${field('Keep or cancel',`<select class="in" data-k="subs.${i}.keep" data-live><option${x.keep!=='Cancel'?' selected':''}>Keep</option><option${x.keep==='Cancel'?' selected':''}>Cancel</option></select>`)}</div></div>`).join('')||'<div class="empty">No subscriptions yet.</div>'}
   <button class="btn solid" data-act="addSub" style="width:100%;margin-top:10px">Add subscription</button>`}
  return h+'</div>'}
-const instLine=d=>`<span>${S.year}: <b>${d.yearMonths} months · ${fmt(d.yearAmt)}</b></span><span>Paid in ${S.year} <b>${d.paidIn}</b></span><span>Total months <b>${d.total||'—'}</b></span><span>Left <b>${d.total?d.left:'—'}</b></span><span>Total <b>${fmt(d.totalAmt)}</b></span><span>Remaining <b>${fmt(d.remain)}</b></span>`;
+const instLine=d=>`<span>${S.year}: <b>${d.yearMonths} months · ${fmt(d.yearAmt)}</b></span><span>Paid so far <b>${d.done}</b></span><span>Total months <b>${d.total||'—'}</b></span><span>Left <b>${d.total?d.left:'—'}</b></span><span>Total <b>${fmt(d.totalAmt)}</b></span><span>Remaining <b>${fmt(d.remain)}</b></span>`;
 
 function vIncome(){const y=yearCalc();
  return`<div class="wrap"><h2 style="margin-top:6px">Income · ${MO[M]}</h2>
@@ -314,7 +316,7 @@ function vIncome(){const y=yearCalc();
 
 function vYear(){const y=yearCalc(),t=y.t;
  const big=CATS.map(([k,l])=>[l,t[k]]).sort((a,b)=>b[1]-a[1])[0];
- let fin=0;S.inst.forEach(g=>g.items.forEach(it=>{const d=instInfo(it);if(it.name&&d.paidIn>0&&d.total&&d.left===0)fin++}));
+ let fin=0;S.inst.forEach(g=>g.items.forEach(it=>{const d=instInfo(it);if(it.name&&it.end&&it.end.startsWith(S.year+'-')&&it.end<=NOWK)fin++}));
  const cancel=S.subs.filter(x=>x.keep==='Cancel').map(x=>x.name||'Untitled');
  return`<div class="wrap"><h2 style="margin-top:6px">${S.year} at a glance</h2><p class="mute" style="margin:0 0 12px">${t.spent?`${esc(big[0])} is your biggest category so far.`:'Your yearly review fills in as you log.'}</p>
  <div class="kpis"><div class="kpi"><span class="sm">Total income</span><span class="num">${fmt(t.income)}</span></div><div class="kpi"><span class="sm">Total spent</span><span class="num">${fmt(t.spent)}</span></div>
@@ -382,7 +384,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  const a=b.dataset.act,g=+b.dataset.g,i=+b.dataset.i;
  if(a==='month'){M=+b.dataset.m;render()}
  if(a==='sub'){sub[b.dataset.s]=b.dataset.v;render()}
- if(a==='paid'){const it=S.inst[g].items[i],m=+b.dataset.m,k=key(S.year,m);if(it.paid[k])delete it.paid[k];else it.paid[k]=true;save();render();if(it.paid[k])toast(`${it.name||'Installment'} paid for ${MO[m]} ${S.year}`)}
+ if(a==='paid'){const it=S.inst[g].items[i],m=+b.dataset.m,k=key(S.year,m);if(!inRange(it,S.year,m))return;it.skip=it.skip||{};if(it.skip[k])delete it.skip[k];else it.skip[k]=true;save();render();toast(it.skip[k]?`${MO[m]} ${S.year} skipped`:`${MO[m]} ${S.year} counted`)}
  if(a==='goYear'){S.year=+b.dataset.y;M=now.getFullYear()===S.year?now.getMonth():0;tab='home';save();render();scrollTo(0,0)}
  if(a==='yr'){S.year+=+b.dataset.d;M=now.getFullYear()===S.year?now.getMonth():0;save();render();toast('Showing '+S.year)}
  if(a==='name')openName();
